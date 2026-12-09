@@ -3,6 +3,36 @@
 [Herdr](https://herdr.dev) 위에서 Claude Code 와 함께 쓰는 도구 묶음의 **설치 파일**을 두는 곳입니다.
 여기에는 완성본(릴리스 파일)만 있고, 소스 코드는 없습니다. GitHub 계정이나 로그인 없이 설치할 수 있습니다.
 
+## 무엇이 좋아지나
+
+Claude Code 를 터미널에서만 쓰면, 만든 결과를 보려고 다른 앱을 오가고 "어느 부분을 말하는지"를 글로 설명해야 합니다.
+이 도구들은 그 오가는 일을 Herdr 한 화면 안으로 가져와, Claude 와 같은 것을 보면서 일하게 합니다.
+
+**Herdr Office: 문서를 대화 옆에 띄워 같이 봅니다**
+- Claude 가 만든 보고서·슬라이드·엑셀을 "띄워 줘" 한마디로 대화 옆 칸에 엽니다. 파일을 찾아 다른 앱으로 열 일이 없습니다.
+- PDF, Word, 한글(hwp·hwpx), PowerPoint, 엑셀, EPUB, 마크다운, 그림을 앱을 따로 깔지 않고 한 칸에서 봅니다.
+- 문서에서 글을 골라 "이거 고쳐 줘"라고 하면, 고른 글과 그 자리(쪽)가 Claude 에게 같이 넘어갑니다. 몇 쪽 몇째 줄인지 설명하지 않아도 됩니다.
+- 거꾸로 Claude 가 "여기"라고 할 때 문서 위의 그 자리를 짚어 보여 줍니다.
+
+**Herdr Excalidraw: 말로 설명하기 어려운 것을 그림으로 주고받습니다**
+- 구조도·흐름도를 부탁하면 Claude 가 손으로 고칠 수 있는 Excalidraw 그림으로 그려 옆 칸에 띄웁니다.
+- 내가 그 그림을 손으로 고치거나 끼적이면 Claude 가 그것을 읽고 이어서 고칩니다. 머릿속 구조를 그려서 보여 줄 수 있습니다.
+- 옵시디언 Excalidraw 파일(`.excalidraw.md`)도 그대로 읽고 고칩니다.
+
+**Herdr Browser: Claude 가 내 눈앞에서 웹을 씁니다**
+- Herdr 안에 브라우저 칸이 생기고, Claude 가 그 칸에서 페이지를 열고 읽고 누르고 입력합니다. 무엇을 하는지 옆에서 바로 보입니다.
+- 평소 쓰는 브라우저(Chrome 등)의 로그인을 가져와, 로그인해야 보이는 페이지도 다룹니다.
+- 지금 보고 있는 페이지를 "이 페이지 정리해 줘"처럼 바로 넘깁니다. 주소를 복사해 붙일 필요가 없습니다.
+- 유튜브를 보다가 지금 장면의 자막과 화면을 Claude 에게 넘겨 묻거나 노트로 정리합니다(`herdr-youtube`).
+
+**기본 설정(항상 깔림): Claude 세션 여러 개를 덜 신경 쓰고 돌립니다**
+- 세션마다 Claude 가 묻는 것(권한 요청·선택지·질문)을 Asks 칸에 모아 한곳에서 답합니다. 어느 탭이 기다리는지 찾아다니지 않아도 됩니다.
+- 안 쓰는 세션은 재워서 메모리를 돌려받고, 다시 누르면 하던 대화로 이어서 깨어납니다.
+- 맥을 다시 켜도 끊긴 Claude 세션이 알아서 이어집니다.
+
+**herdr-plus** 는 그 자체로는 달라 보이는 것이 없습니다. 브라우저 칸과 Office 의 웹 페이지 보기가 Herdr 안에서 돌 수 있게
+해 주는 앱 빌드입니다(아래 "알아 둘 것" 참고).
+
 ## 준비
 
 - Apple silicon 맥(M1 이후), macOS 14 이상
@@ -23,9 +53,9 @@ curl -fsSLO https://github.com/wisgraph/herdr-tools/releases/download/current/bo
 
 ```
      1) herdr-plus          Herdr 앱 비공식 빌드 (브라우저 칸에 필요, 고르지 않으면 공식 Herdr 를 씀)
-     2) 허더 브라우저       Herdr 안의 브라우저 칸 (1번이 같이 깔림)
+     2) Herdr Browser       Herdr 안의 브라우저 칸 (1번이 같이 깔림)
      3) Herdr Office        대화 옆 문서 칸 (PDF, 오피스 문서, 한글, EPUB, 마크다운)
-     4) 허더 엑스칼리드로   그림 같이 그리기
+     4) Herdr Excalidraw    그림 같이 그리기
    번호: 3 4
 ```
 
@@ -51,7 +81,7 @@ bash ~/.local/share/herdr-tools/herdr-setup/bootstrap.sh
 
 처음에 고른 도구만 새 판으로 받습니다. 고른 것을 바꾸려면 `--tools` 를 붙입니다(예: `--tools all`).
 이미 깔린 도구를 빼도 지우지는 않습니다. 지우려면:
-- 허더 브라우저·Herdr Office·허더 엑스칼리드로: `bash ~/.local/share/herdr-tools/<도구>/install.sh --uninstall`
+- Herdr Browser·Herdr Office·Herdr Excalidraw: `bash ~/.local/share/herdr-tools/<도구>/install.sh --uninstall`
 - herdr-plus: `herdr-plus official` 로 공식 앱으로 돌아간 뒤 `~/Applications/herdr-plus.app` 을 휴지통에
 
 ## 설치되는 것
@@ -59,9 +89,9 @@ bash ~/.local/share/herdr-tools/herdr-setup/bootstrap.sh
 | 도구 | 하는 일 | 필요한 것 |
 |---|---|---|
 | herdr-plus | Herdr 앱의 비공식 빌드(아래 참고). 브라우저 칸·웹 페이지 보기 같은 네이티브 플러그인을 씁니다 | |
-| 허더 브라우저 | Herdr 안의 브라우저 칸, `herdr-browser`·`herdr-youtube` 명령과 Claude 스킬 | herdr-plus |
+| Herdr Browser | Herdr 안의 브라우저 칸, `herdr-browser`·`herdr-youtube` 명령과 Claude 스킬 | herdr-plus |
 | Herdr Office | 대화 옆 문서 칸, `office` 명령과 스킬 | Node 22 이상(자동 설치). 웹 페이지·그림 보기는 herdr-plus |
-| 허더 엑스칼리드로 | 그림을 같이 그리는 `excal` 명령과 스킬. 그림은 Office 칸에 뜹니다 | bun(자동 설치), Office 를 같이 쓰면 좋음 |
+| Herdr Excalidraw | 그림을 같이 그리는 `excal` 명령과 스킬. 그림은 Office 칸에 뜹니다 | bun(자동 설치), Office 를 같이 쓰면 좋음 |
 | 기본 설정(항상) | 사이드바·탭바 모드, 세션 복구, 레이아웃, 단축키 | |
 
 ## 내 맘대로 고쳐 쓰기
