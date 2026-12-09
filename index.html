@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>herdr-tools: 문서를 사이에 두고 Claude 와 일하기</title>
+<style>
+  :root {
+    --paper: #faf8f4; --ink: #1c1b19; --soft: #6b6760; --line: #e4dfd6; --card: #ffffff;
+    --person: #0f766e; --person-bg: #e6f4f1;
+    --ai: #c2410c; --ai-bg: #fdeee6;
+    --doc: #3f4a5a; --doc-bg: #eef1f5;
+    --mark: #fde68a; --pen: #e11d48;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.75 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    word-break: keep-all; }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 28px 120px; }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.3; letter-spacing: -0.01em; }
+  h1 { font-size: 44px; margin: 0 0 20px; }
+  h2 { font-size: 30px; margin: 0 0 14px; }
+  h3 { font-size: 20px; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 20px; color: var(--soft); max-width: 720px; }
+  section { padding: 84px 0 0; }
+  .who { font-weight: 700; }
+  .who.person { color: var(--person); } .who.ai { color: var(--ai); } .who.doc { color: var(--doc); }
+  code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: #efebe3; padding: 1px 6px; border-radius: 5px; }
+  figure { margin: 22px 0 0; }
+  figure img { width: 100%; display: block; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(28,27,25,.08); }
+  figcaption { font-size: 14px; color: var(--soft); margin-top: 10px; }
+
+  /* hero */
+  header.hero { padding: 96px 0 0; }
+  .eyebrow { font-size: 14px; letter-spacing: .06em; color: var(--soft); margin-bottom: 14px; }
+
+  /* the core diagram */
+  .core { margin-top: 44px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px 24px 18px; }
+  .core svg { width: 100%; height: auto; display: block; }
+  .core .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; color: var(--soft); padding: 10px 6px 0; }
+  .core .legend span::before { content: ""; display: inline-block; width: 22px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+  .core .legend .l-p::before { background: var(--person); }
+  .core .legend .l-a::before { background: var(--ai); }
+  .core .legend .l-i::before { background: repeating-linear-gradient(90deg, var(--ai) 0 6px, transparent 6px 10px); }
+  .flow { stroke-dasharray: 8 10; animation: run 1.6s linear infinite; }
+  .flow.solid { stroke-dasharray: none; animation: none; }
+  @keyframes run { to { stroke-dashoffset: -36; } }
+  .pulse { animation: pulse 3.2s ease-in-out infinite; }
+  .pulse.d1 { animation-delay: .8s; } .pulse.d2 { animation-delay: 1.6s; } .pulse.d3 { animation-delay: 2.4s; }
+  @keyframes pulse { 0%, 70%, 100% { opacity: .35; } 20%, 45% { opacity: 1; } }
+
+  /* compare */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 26px; }
+  .compare .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .compare .box h4 { margin: 0 0 10px; font-size: 15px; color: var(--soft); font-weight: 600; }
+  .bubble { border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 15px; line-height: 1.55; }
+  .bubble.me { background: var(--person-bg); }
+  .bubble.cl { background: var(--ai-bg); }
+  .ref { font: 13px/1.5 ui-monospace, Menlo, monospace; color: var(--doc); background: var(--doc-bg); border-radius: 7px; padding: 4px 8px; display: inline-block; margin-bottom: 6px; }
+
+  /* channels */
+  .channels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 26px; }
+  .ch { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 20px; }
+  .ch .tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 12px; margin-bottom: 10px; }
+  .ch .tag.p { background: var(--person-bg); color: var(--person); }
+  .ch .tag.a { background: var(--ai-bg); color: var(--ai); }
+  .ch h3 { margin-top: 0; }
+  .ch p { font-size: 15.5px; color: #3a3833; }
+
+  /* mockups */
+  .mock { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 14px; font-size: 14.5px; line-height: 1.7; }
+  .mock .bar { background: #f3f0ea; border-bottom: 1px solid var(--line); padding: 6px 12px; font-size: 12.5px; color: var(--soft); display: flex; gap: 14px; align-items: center; }
+  .mock .bar b { color: var(--ink); font-weight: 600; }
+  .mock .page { padding: 14px 18px; color: #2b2a27; }
+  .sel { background: rgba(15,118,110,.18); border-radius: 3px; animation: sel 6s ease-in-out infinite; }
+  @keyframes sel { 0%, 12% { background: transparent; } 22%, 100% { background: rgba(15,118,110,.2); } }
+  .chat { border-top: 1px dashed var(--line); padding: 10px 14px; background: #fbfaf7; }
+  .fly { opacity: 0; animation: fly 6s ease-in-out infinite; }
+  @keyframes fly { 0%, 32% { opacity: 0; transform: translateY(-8px); } 42%, 100% { opacity: 1; transform: none; } }
+  .typed { overflow: hidden; white-space: nowrap; display: inline-block; vertical-align: bottom; width: 0; animation: type 6s steps(14) infinite; }
+  @keyframes type { 0%, 46% { width: 0; } 70%, 100% { width: 9.5em; } }
+  .note-n { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #7c3aed; color: #fff; font-size: 11px; font-weight: 700; margin-right: 3px; vertical-align: 1px; }
+  .noted { background: rgba(124,58,237,.14); border-radius: 3px; }
+  .tip { display: inline-block; background: #1f1e1c; color: #fff; font-size: 12.5px; border-radius: 7px; padding: 4px 9px; margin: 6px 0 2px; }
+  .ul { text-decoration: underline wavy var(--pen); text-underline-offset: 4px; }
+  .circ { border: 2px solid var(--pen); border-radius: 50%; padding: 0 6px; }
+  .hl { background: #fbcfe8; border-radius: 3px; }
+  .chg { border-left: 3px solid #b45309; padding-left: 10px; margin-left: -13px; background: linear-gradient(90deg, #fef3c7, transparent); }
+  .del { color: #be123c; font-size: 12.5px; background: #fff1f2; border-radius: 6px; padding: 2px 8px; display: inline-block; margin: 4px 0; }
+  .btns { display: flex; gap: 8px; margin-left: auto; }
+  .btns span { border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; background: #fff; color: var(--ink); }
+  .state { font: 12.5px/1.6 ui-monospace, Menlo, monospace; background: #1f1e1c; color: #e8e4dc; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+  .state .k { color: #94e2d5; }
+  .banner { background: #fff7ed; border-bottom: 1px solid #fed7aa; padding: 7px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+  .banner .btn { margin-left: auto; background: var(--ai); color: #fff; border-radius: 6px; padding: 1px 10px; font-weight: 600; }
+
+  /* tools */
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .tool { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .tool h3 { margin: 0 0 6px; font-size: 18px; }
+  .tool p { font-size: 15px; color: #3a3833; margin-bottom: 10px; }
+  .tool .doc { font-size: 13px; color: var(--soft); }
+
+  .why { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 28px; margin-top: 18px; }
+  .why div { border-top: 2px solid var(--ink); padding-top: 10px; }
+  .why b { display: block; margin-bottom: 4px; }
+  .why span { font-size: 15.5px; color: #3a3833; }
+
+  .install { background: #1f1e1c; color: #f3efe7; border-radius: 16px; padding: 28px 28px 24px; margin-top: 24px; }
+  .install code { background: #2e2c29; color: #f3efe7; display: block; padding: 14px 16px; border-radius: 10px; font-size: 14px; white-space: pre; overflow-x: auto; }
+  .install p { color: #cfc9be; font-size: 15px; margin-top: 14px; }
+  .install a { color: #fff; }
+
+  @media (max-width: 820px) {
+    h1 { font-size: 34px; }
+    .compare, .channels, .tools, .why { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow, .pulse, .sel, .fly, .typed { animation: none; }
+    .fly { opacity: 1; } .typed { width: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="eyebrow">herdr-tools · Herdr 에서 Claude Code 와 함께 쓰는 도구</div>
+  <h1>Claude 와 나 사이에<br>문서를 둡니다.</h1>
+  <p class="lead">채팅창에서는 말로만 주고받습니다. "3쪽 둘째 문단의 그 문장"을 글로 설명하고, Claude 가 고친 곳을 찾아 헤맵니다.
+  herdr-tools 는 대화 옆에 <b>문서</b>를 놓고, 나와 Claude 가 그 문서 위에서 행동하게 합니다. 그 문서가 둘 사이의 또 하나의 말길이 됩니다.</p>
+
+  <div class="core" aria-label="사람, 문서, AI 가 이어지는 그림">
+    <svg viewBox="0 -34 960 414" role="img">
+      <defs>
+        <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+        <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+        <marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3f4a5a"/></marker>
+      </defs>
+      <!-- person -->
+      <g>
+        <circle cx="110" cy="190" r="70" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+        <text x="110" y="184" text-anchor="middle" font-size="24" font-weight="700" fill="#0f766e">나</text>
+        <text x="110" y="212" text-anchor="middle" font-size="14" fill="#0f766e">사람</text>
+      </g>
+      <!-- document -->
+      <g>
+        <rect x="370" y="70" width="220" height="240" rx="16" fill="#ffffff" stroke="#3f4a5a" stroke-width="2"/>
+        <text x="480" y="110" text-anchor="middle" font-size="20" font-weight="700" fill="#3f4a5a">문서</text>
+        <text x="480" y="134" text-anchor="middle" font-size="13" fill="#6b6760">파일 하나 · 둘이 같이 봄</text>
+        <rect x="398" y="156" width="164" height="10" rx="4" fill="#e4dfd6"/>
+        <rect x="398" y="176" width="120" height="10" rx="4" fill="rgba(15,118,110,.35)" class="pulse"/>
+        <rect x="398" y="196" width="150" height="10" rx="4" fill="#e4dfd6"/>
+        <rect x="398" y="216" width="140" height="10" rx="4" fill="rgba(124,58,237,.3)" class="pulse d2"/>
+        <circle cx="404" cy="221" r="7" fill="#7c3aed" class="pulse d2"/>
+        <rect x="398" y="236" width="164" height="10" rx="4" fill="#fde68a" class="pulse d1"/>
+        <rect x="398" y="256" width="90" height="10" rx="4" fill="#e4dfd6"/>
+        <path d="M398 282 q40 8 120 0" stroke="#e11d48" stroke-width="2.5" fill="none" class="pulse d3"/>
+      </g>
+      <!-- AI -->
+      <g>
+        <circle cx="850" cy="190" r="70" fill="#fdeee6" stroke="#c2410c" stroke-width="2"/>
+        <text x="850" y="184" text-anchor="middle" font-size="24" font-weight="700" fill="#c2410c">Claude</text>
+        <text x="850" y="212" text-anchor="middle" font-size="14" fill="#c2410c">AI</text>
+      </g>
+      <!-- person -> document: actions -->
+      <path d="M182 160 C 260 120, 300 120, 362 140" stroke="#0f766e" stroke-width="3" fill="none" class="flow" marker-end="url(#ap)"/>
+      <text x="270" y="108" text-anchor="middle" font-size="14" fill="#0f766e" font-weight="600">보고 · 고르고 · 그리고 · 되돌림</text>
+      <!-- document -> person: sees -->
+      <path d="M362 238 C 300 262, 260 262, 182 222" stroke="#3f4a5a" stroke-width="2" fill="none" class="flow solid" marker-end="url(#ad)"/>
+      <text x="270" y="282" text-anchor="middle" font-size="13" fill="#3f4a5a">Claude 가 남긴 것을 문서 위에서 봄</text>
+      <!-- document -> AI: state -->
+      <path d="M598 140 C 660 120, 700 120, 778 160" stroke="#0f766e" stroke-width="3" fill="none" class="flow" marker-end="url(#ap)"/>
+      <text x="690" y="96" text-anchor="middle" font-size="14" fill="#0f766e" font-weight="600">내 행동이 '상태'로 전해짐</text>
+      <text x="690" y="116" text-anchor="middle" font-size="12.5" fill="#6b6760">무엇을 보고 · 어디를 골랐는지</text>
+      <!-- AI -> document: direct -->
+      <path d="M778 212 C 720 236, 680 240, 598 226" stroke="#c2410c" stroke-width="3" fill="none" class="flow solid" marker-end="url(#aa)"/>
+      <text x="680" y="208" text-anchor="middle" font-size="14" fill="#c2410c" font-weight="600">직접 고침 (바뀐 곳이 표시됨)</text>
+      <!-- AI -> document: indirect -->
+      <path d="M790 244 C 720 320, 660 318, 598 282" stroke="#c2410c" stroke-width="3" fill="none" class="flow" marker-end="url(#aa)"/>
+      <text x="700" y="336" text-anchor="middle" font-size="14" fill="#c2410c" font-weight="600">간접 표현: 노트 · 펜 · 가리키기</text>
+      <!-- chat, faint -->
+      <path d="M110 118 C 300 -30, 660 -30, 850 118" stroke="#b8b2a7" stroke-width="1.5" fill="none" stroke-dasharray="3 6"/>
+      <text x="480" y="-12" text-anchor="middle" font-size="13" fill="#9a948a">원래 있던 말길: 채팅</text>
+    </svg>
+    <div class="legend">
+      <span class="l-p">사람의 행동, 그리고 그것이 상태로 Claude 에게</span>
+      <span class="l-a">Claude 가 문서를 직접 고침</span>
+      <span class="l-i">Claude 가 문서 위에 남기는 간접 표현</span>
+    </div>
+  </div>
+</header>
+
+<section id="idea">
+  <h2>핵심은 하나입니다: <span class="who doc">문서</span>가 말길이 됩니다</h2>
+  <p>모든 것이 <b>파일</b>입니다. 나는 문서를 보고, 고르고, 손으로 고칩니다. Claude 는 그 행동을 <b>상태</b>로 압니다. 지금 어느 문서의 어디를 보고 있는지, 무엇을 골랐는지를요.
+  Claude 는 문서를 <b>직접 고치기도</b> 하지만, 노트·하이라이트·펜 표시처럼 <b>문서를 건드리지 않고 문서 위에 말하기도</b> 합니다.</p>
+  <p>그래서 채팅 말고 또 하나의 소통 통로가 생깁니다. 말로 설명하던 "어디"와 "무엇"을 문서가 대신 들고 갑니다.</p>
+
+  <div class="compare">
+    <div class="box">
+      <h4>채팅만 있을 때</h4>
+      <div class="bubble me">보고서 3쪽에 "매출이 전년 대비…"로 시작하는 문단 있잖아, 거기 두 번째 문장 좀 짧게 해 줘</div>
+      <div class="bubble cl">3쪽의 어느 문단을 말씀하시는지 확인하겠습니다. 다음 중 어느 것인가요?…</div>
+      <div class="bubble me">(다시 복사해서 붙여 넣기)</div>
+    </div>
+    <div class="box">
+      <h4>문서를 사이에 두면</h4>
+      <div class="bubble me"><span class="ref">[보고서.pdf p.3 “매출이 전년 대비 …”] #41</span><br>이거 더 짧게</div>
+      <div class="bubble cl">고쳤습니다. 바뀐 곳은 문서에 표시해 두었어요.</div>
+      <div class="bubble me">(문서에서 바뀐 곳을 보고 ✓ 또는 Undo)</div>
+    </div>
+  </div>
+</section>
+
+<section id="channels">
+  <h2>문서 위의 네 갈래 말길</h2>
+  <p class="lead">같은 구조가 Office 문서, Excalidraw 그림, 브라우저 페이지에 똑같이 들어 있습니다.</p>
+
+  <div class="channels">
+    <div class="ch">
+      <span class="tag p">사람 → Claude</span>
+      <h3>내가 문서에서 하는 행동을 Claude 가 압니다</h3>
+      <p>글을 고르고 "이거"라고만 하면 됩니다. 고른 글과 그 자리(쪽, 제목, 셀, 슬라이드, 마인드맵 가지, 그림의 상자)가 같이 갑니다.</p>
+      <div class="mock">
+        <div class="bar"><b>보고서.pdf</b> p.3</div>
+        <div class="page">올해 상반기 실적은 다음과 같다. <span class="sel">매출이 전년 대비 12% 늘었으나 영업이익은 줄었다.</span> 원가 상승이 주된 이유다.</div>
+        <div class="chat"><span class="ref fly">[보고서.pdf p.3 “매출이 전년 대비 …”] #41</span><br>› <span class="typed">이거 더 짧게 해 줘</span></div>
+      </div>
+      <div class="state"><span class="k">office state</span>  showing 보고서.pdf at p.3 · selected “매출이 전년 대비 12%…”</div>
+    </div>
+
+    <div class="ch">
+      <span class="tag a">Claude → 문서 (직접)</span>
+      <h3>Claude 가 고치면, 바뀐 곳이 문서에 남습니다</h3>
+      <p>고친 문단 옆에 막대, 지운 문단은 접힌 한 줄로 남습니다. Before | After 로 견주고, 마음에 안 들면 Undo 한 번에 그 차례의 수정이 모두 돌아갑니다.</p>
+      <div class="mock">
+        <div class="bar"><b>● 2 changes</b><div class="btns"><span>Before | After</span><span>Undo</span><span>✓</span></div></div>
+        <div class="page">
+          <div class="chg">매출은 12% 늘었지만 원가 상승으로 영업이익은 줄었다.</div>
+          <span class="del">▸ 1 deleted: 원가 상승이 주된 이유다.</span>
+          <div>하반기에는 원가 절감 계획을 함께 본다.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ch">
+      <span class="tag a">Claude → 문서 (간접)</span>
+      <h3>고치지 않고, 문서 위에 말합니다</h3>
+      <p>검토할 곳마다 번호 노트를 달고, 설명하면서 밑줄·동그라미·형광펜을 긋습니다. 문서는 그대로이고, 노트는 글이 바뀌어도 그 글을 따라갑니다.</p>
+      <div class="mock">
+        <div class="bar"><b>● 2 notes</b> ▸ <span>펜 표시 2 ✕</span></div>
+        <div class="page">계약 기간은 <span class="circ">2년</span>으로 하되, <span class="noted"><span class="note-n">1</span>자동 갱신 조항은 별도 합의에 따른다</span>.<br>
+        <span class="tip">#1: 갱신 조건이 빠져 있습니다. 해지 통보 기한을 넣을지 정해 주세요.</span><br>
+        위약금은 <span class="ul">잔여 기간 대금의 30%</span>로 한다. <span class="hl">지체상금은 따로 정하지 않는다.</span></div>
+      </div>
+    </div>
+
+    <div class="ch">
+      <span class="tag p">서로 가리키기</span>
+      <h3>"여기"를 말로 하지 않습니다</h3>
+      <p>Claude 가 "결론은 여기"라고 하면 문서가 그 자리로 가서 테두리로 짚습니다. 답 속의 <code>보고서.pdf p.3</code> 같은 링크를 누르면 그 자리가 열립니다. 그림에서도 상자의 이름으로 서로 가리킵니다.</p>
+      <div class="mock">
+        <div class="bar"><b>설계.excalidraw</b></div>
+        <div class="page">사람이 상자 셋을 고르면 →</div>
+      </div>
+      <div class="state"><span class="k">office state</span>  3 nodes selected at 설계/로그인<br><span class="k">office open</span> 설계.excalidraw --node "설계/결제"   <span style="color:#9a948a"># Claude 가 가리킴</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="real">
+  <h2>실제 화면</h2>
+  <figure>
+    <img src="images/office-changes.png" alt="Claude 가 고친 곳이 오른쪽 문서 위에 표시된 Herdr 화면">
+    <figcaption>왼쪽은 Claude Code 대화, 오른쪽은 Herdr Office. Claude 가 글을 고치자 바뀐 문장이 표시되고, 지운 문장은 접힌 줄로 남았습니다. 위에 "3 changes · Before | After · Undo".</figcaption>
+  </figure>
+  <figure>
+    <img src="images/office-note.png" alt="Claude 가 문서에 남긴 노트 1번에 마우스를 올린 모습">
+    <figcaption>Claude 가 문서의 한 곳에 남긴 노트. 번호에 마우스를 올리면 Claude 의 말이 보입니다. 분홍 줄은 펜 표시입니다.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/excalidraw-drawing.png" alt="Office 패널의 Excalidraw 에 Claude 가 그린 그림">
+    <figcaption>"herdr-plus, 플러그인, 도구가 어떻게 이어지는지 그려 줘"라고 하자 Claude 가 그린 Excalidraw 그림. 손그림 도구로 바로 고칠 수 있고, 고친 것은 Claude 가 다시 읽습니다.</figcaption>
+  </figure>
+</section>
+
+<section id="tools">
+  <h2>같은 구조, 세 가지 문서</h2>
+  <div class="tools">
+    <div class="tool">
+      <h3>Herdr Office</h3>
+      <p>문서가 <b>PDF·Word·한글·PowerPoint·엑셀·EPUB·마크다운</b>일 때. 고르기, 노트, 펜, 바뀐 곳 표시, 나란히 보기, 번역, 점검.</p>
+      <div class="doc"><a href="https://github.com/wisgraph/herdr-tools/blob/main/docs/herdr-office.md">자세히 →</a></div>
+    </div>
+    <div class="tool">
+      <h3>Herdr Excalidraw</h3>
+      <p>문서가 <b>그림</b>일 때. 내가 손으로 그리면 Claude 가 구조로 읽고, Claude 가 그리면 내가 손으로 고칩니다. 상자 이름으로 서로 가리킵니다.</p>
+      <div class="doc"><a href="https://github.com/wisgraph/herdr-tools/blob/main/docs/herdr-excalidraw.md">자세히 →</a></div>
+    </div>
+    <div class="tool">
+      <h3>Herdr Browser</h3>
+      <p>문서가 <b>웹 페이지</b>일 때. Claude 가 내 눈앞에서 읽고 누르고 입력합니다. 잠그고 넘겨받고, 로그인처럼 내 차례인 일은 Claude 가 멈추고 부탁합니다.</p>
+      <div class="doc"><a href="https://github.com/wisgraph/herdr-tools/blob/main/docs/herdr-browser.md">자세히 →</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="why-files">
+  <h2>왜 파일 기반인가</h2>
+  <div class="why">
+    <div><b>내 파일 그대로</b><span>따로 가져오거나 내보내지 않습니다. 쓰던 Word·한글·옵시디언 파일을 그 자리에서 같이 봅니다.</span></div>
+    <div><b>누가 고쳐도 같은 곳</b><span>내가 고친 것도 Claude 가 고친 것도 같은 파일에 남습니다. 다른 앱으로 열어도 그대로입니다.</span></div>
+    <div><b>되돌릴 수 있음</b><span>Claude 가 고치기 직전의 사본을 남겨 두어, 한 번에 되돌리고 전후를 나란히 봅니다.</span></div>
+    <div><b>다른 맥에서도</b><span>다른 맥의 Claude 세션이 연 문서도 내 창에 뜹니다. 파일이 어디 있든 같은 말길입니다.</span></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>설치</h2>
+  <div class="install">
+    <code>curl -fsSLO https://github.com/wisgraph/herdr-tools/releases/download/current/bootstrap.sh &amp;&amp; bash bootstrap.sh</code>
+    <p>Apple silicon 맥, macOS 14 이상. 터미널에 붙여 넣고 깔 도구를 번호로 고르면 됩니다. 자세한 순서, 업데이트, 지우는 법은 <a href="https://github.com/wisgraph/herdr-tools#readme">README</a> 에 있습니다.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
