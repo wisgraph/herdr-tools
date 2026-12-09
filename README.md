@@ -16,6 +16,12 @@ Claude Code 를 터미널에서만 쓰면, 만든 결과를 보려고 다른 앱
 - 거꾸로 Claude 가 "여기"라고 할 때 문서 위의 그 자리를 짚어 보여 줍니다.
 - 슬라이드를 그리고 Word·엑셀·PowerPoint 파일이 잘 만들어졌는지 검사하는 부분은 [이음오피스](https://ieumoffice.com)의 코드를 가져와 쓴 것입니다(아래 "고마운 곳").
 
+![Claude 가 고친 곳이 오른쪽 문서 위에 표시된 모습](images/office-changes.png)
+*Claude 가 문서를 고치면 바뀐 곳이 문서 위에 바로 표시됩니다. 지운 문장도 남아 보이고, Before | After 로 비교하거나 Undo 로 되돌립니다.*
+
+![Claude 가 문서에 남긴 노트](images/office-note.png)
+*Claude 가 문서의 한 곳에 노트를 남겨 "여기"를 짚어 줍니다. 번호에 마우스를 올리면 내용이 보입니다.*
+
 **Herdr Excalidraw: 말로 설명하기 어려운 것을 그림으로 주고받습니다**
 - 구조도·흐름도를 부탁하면 Claude 가 손으로 고칠 수 있는 Excalidraw 그림으로 그려 대화 옆 Office 패널에 띄웁니다.
 - 내가 그 그림을 손으로 고치거나 끼적이면 Claude 가 그것을 읽고 이어서 고칩니다. 머릿속 구조를 그려서 보여 줄 수 있습니다.
