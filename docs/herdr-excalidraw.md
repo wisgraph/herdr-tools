@@ -3,6 +3,9 @@
 말로 설명하기 어려운 것을 그림으로 주고받는 도구입니다. [Excalidraw](https://excalidraw.com) 그림 파일 하나를 나와 Claude 가 같이 고칩니다.
 나는 Office 패널에 뜬 Excalidraw 에서 손으로 그리고, Claude 는 `excal` 명령으로 그림을 읽고 그립니다. 서로 고친 것이 바로 보입니다.
 
+![Claude 가 그린 그림이 Office 패널의 Excalidraw 에 뜬 모습](../images/excalidraw-drawing.png)
+*"herdr-plus, 플러그인, 도구가 어떻게 이어지는지 그려 줘"라고 해서 Claude 가 그린 그림입니다. 위 도구 막대로 바로 고칠 수 있습니다.*
+
 ## 이런 때 좋습니다
 
 - **구조를 정리할 때.** 시스템 구조, 업무 흐름, 개념 사이의 관계처럼 말로 하면 길어지는 것을 그림 한 장으로 주고받습니다.
