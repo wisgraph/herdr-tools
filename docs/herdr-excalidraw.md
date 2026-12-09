@@ -3,6 +3,9 @@
 말로 설명하기 어려운 것을 그림으로 주고받는 도구입니다. [Excalidraw](https://excalidraw.com) 그림 파일 하나를 나와 Claude 가 같이 고칩니다.
 나는 Office 패널에 뜬 Excalidraw 에서 손으로 그리고, Claude 는 `excal` 명령으로 그림을 읽고 그립니다. 서로 고친 것이 바로 보입니다.
 
+![모임 진행 순서를 Claude 가 Excalidraw 그림으로 그려 옆 패널에 띄운 모습](../images/use-excalidraw.png)
+*"모임이 어떻게 진행되는지 그림으로 그려 줘"라고 한 뒤의 모습입니다. 왼쪽은 Claude 대화, 오른쪽은 Office 패널의 Excalidraw 입니다.*
+
 ![Claude 가 그린 그림이 Office 패널의 Excalidraw 에 뜬 모습](../images/excalidraw-drawing.png)
 *"herdr-plus, 플러그인, 도구가 어떻게 이어지는지 그려 줘"라고 해서 Claude 가 그린 그림입니다. 위 도구 막대로 바로 고칠 수 있습니다.*
 
