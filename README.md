@@ -31,8 +31,8 @@ Claude Code 를 터미널에서만 쓰면, 만든 결과를 보려고 다른 앱
 - 안 쓰는 세션은 재워서 메모리를 돌려받고, 다시 누르면 하던 대화로 이어서 깨어납니다.
 - 맥을 다시 켜도 끊긴 Claude 세션이 알아서 이어집니다.
 
-**herdr-plus** 는 그 자체로는 달라 보이는 것이 없습니다. Herdr 안의 브라우저와 Office 의 웹 페이지 보기가 Herdr 안에서 돌 수 있게
-해 주는 앱 빌드입니다(아래 "알아 둘 것" 참고).
+**herdr-plus: 위 화면들이 Herdr 안에 뜨게 합니다**
+- 브라우저, Office 패널의 웹 페이지·Excalidraw 그림은 공식 Herdr 로는 띄울 수 없어 herdr-plus 가 필요합니다. 아래 "herdr-plus 와 플러그인" 참고.
 
 ## 준비
 
@@ -53,7 +53,7 @@ curl -fsSLO https://github.com/wisgraph/herdr-tools/releases/download/current/bo
 **3. 깔 도구를 고릅니다.** 번호를 띄어 쓰고 Enter. 그냥 Enter 는 전부입니다.
 
 ```
-     1) herdr-plus          Herdr 앱 비공식 빌드 (Herdr Browser 에 필요, 고르지 않으면 공식 Herdr 를 씀)
+     1) herdr-plus          Herdr 앱 비공식 빌드 (브라우저·웹 페이지·Excalidraw 그림을 Herdr 안에 띄움. 고르지 않으면 공식 Herdr)
      2) Herdr Browser       Herdr 안에서 쓰는 브라우저 (1번이 같이 깔림)
      3) Herdr Office        대화 옆 문서 패널 (PDF, 오피스 문서, 한글, EPUB, 마크다운)
      4) Herdr Excalidraw    그림 같이 그리기
@@ -89,11 +89,37 @@ bash ~/.local/share/herdr-tools/herdr-setup/bootstrap.sh
 
 | 도구 | 하는 일 | 필요한 것 |
 |---|---|---|
-| herdr-plus | Herdr 앱의 비공식 빌드(아래 참고). Herdr 안의 브라우저·웹 페이지 보기 같은 네이티브 플러그인을 씁니다 | |
+| herdr-plus | 공식 Herdr 에 플러그인 자리를 더한 비공식 빌드(아래 "herdr-plus 와 플러그인") | 공식 Herdr(자동 설치) |
 | Herdr Browser | Herdr 안에서 쓰는 브라우저, `herdr-browser`·`herdr-youtube` 명령과 Claude 스킬 | herdr-plus |
-| Herdr Office | 대화 옆 문서 패널, `office` 명령과 스킬 | Node 22 이상(자동 설치). 웹 페이지·그림 보기는 herdr-plus |
-| Herdr Excalidraw | 그림을 같이 그리는 `excal` 명령과 스킬. 그림은 Office 패널에 뜹니다 | bun(자동 설치), Office 를 같이 쓰면 좋음 |
+| Herdr Office | 대화 옆 문서 패널, `office` 명령과 스킬 | Node 22 이상(자동 설치). 웹 페이지·HTML·Excalidraw 그림 보기는 herdr-plus |
+| Herdr Excalidraw | 그림을 같이 그리는 `excal` 명령과 스킬. 그림은 Office 패널에 뜹니다 | bun(자동 설치). 그림을 패널에서 보고 손으로 그리려면 Office 와 herdr-plus |
 | 기본 설정(항상) | 사이드바·탭바 모드, 세션 복구, 레이아웃, 단축키 | |
+
+## herdr-plus 와 플러그인
+
+Herdr 의 모드(사이드바·패널 같은 화면 확장)는 Herdr 가 주는 부품(글, 상자, 목록, 그림)으로만 화면을 그립니다.
+그래서 공식 Herdr 안에서는 웹 페이지처럼 브라우저 엔진이 그려야 하는 화면을 띄울 수 없습니다.
+
+**herdr-plus** 는 공식 Herdr 에 **플러그인을 끼울 자리**를 더해 다시 빌드한 앱입니다. 플러그인은 맥에 들어 있는 화면 부품
+(웹 페이지는 Safari 와 같은 WebKit)으로 그린 화면을 Herdr 패널 안에 넣어 줍니다.
+
+- 그 밖의 화면·단축키·설정·모드는 공식 앱과 같습니다. 설정 폴더도 공식 앱과 같이 씁니다.
+- 터미널은 공식 Herdr 의 터미널 서버가 그대로 들고 있어서, herdr-plus 와 공식 앱을 오가도 열린 터미널과 Claude 세션이 이어집니다.
+- 공식 앱이 먼저 깔려 있어야 합니다(설치가 알아서 깝니다). 둘을 동시에 띄우지는 않습니다: `herdr-plus` 는 공식 창을 닫고 열리고,
+  `herdr-plus official` 은 공식 앱으로 돌아갑니다.
+- 플러그인 말고 더한 것: 패널 하나를 창 전체로 키웠다 되돌리기(Office 에서 책을 크게 볼 때), 모드 화면 그리기가 잠깐 늦어
+  끊기면 경고 대신 다시 그리기.
+
+**플러그인**
+
+| 플러그인 | 같이 깔리는 도구 | 하는 일 | herdr-plus 가 없으면 |
+|---|---|---|---|
+| herdr-browser | Herdr Browser | Herdr 안에서 쓰는 브라우저. 탭, 주소창, 다운로드, 로그인 유지. Claude 가 `herdr-browser` 명령으로 페이지를 열고 읽고 누르고 입력합니다 | Herdr Browser 를 쓸 수 없습니다 |
+| herdr-page | Herdr Office | Office 패널 안에서 웹 페이지, HTML 파일, Excalidraw 그림을 보여 줍니다. Excalidraw 그림을 손으로 그리고 고치는 화면도 이것입니다 | 그 파일은 패널에 "웹 페이지를 보여 줄 수 없어요"라고 뜹니다. PDF·한글·오피스 문서·마크다운·EPUB 은 그대로 열립니다 |
+
+- herdr-page 는 Office 를 설치할 때 그 맥에서 빌드합니다. herdr-plus 를 나중에 골라도, 다음 업데이트 때 Office 를 다시 설치해 만들어 줍니다.
+- Herdr Excalidraw 의 `excal` 명령(Claude 가 그림을 읽고 그리고 PNG 로 보는 것)은 herdr-plus 없이도 돕니다.
+  사람이 그림을 패널에서 보고 손으로 그리는 데만 herdr-plus 와 Office 가 필요합니다.
 
 ## 내 맘대로 고쳐 쓰기
 
@@ -116,6 +142,8 @@ bash ~/.local/share/herdr-tools/herdr-setup/bootstrap.sh
 
 - **herdr-plus 는 공식 Herdr 가 아닙니다.** Herdr 를 바탕으로 몇 가지를 고쳐 다시 빌드한 것이고, Herdr 팀이 만들거나
   지원하지 않습니다. Apple 공증을 받았습니다. 공식 앱으로 돌아가려면 `herdr-plus official`.
+- **플러그인은 앱과 같은 권한으로 돕니다.** herdr-plus 는 `~/.config/herdr-app/native-plugins/` 의 플러그인을 서명 확인 없이 읽습니다
+  (각 맥에서 빌드하는 플러그인이 있어서). 여기서 깐 것 말고 믿을 수 없는 플러그인은 넣지 마세요.
 - 각 묶음 안에 라이선스와 고지(LICENSE, NOTICE, THIRD-PARTY-NOTICES)가 들어 있습니다. herdr-plus 묶음에는 원본에서 바꾼
   내용(CHANGES.patch)도 들어 있습니다.
 - 릴리스 `current` 의 `<이름>.version` 이 지금 설치되는 판입니다. 도구마다 최근 몇 판의 묶음이 릴리스로 남아 있습니다.
