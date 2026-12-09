@@ -4,6 +4,8 @@
 여기에는 완성본(릴리스 파일)만 있고, 소스 코드는 없습니다. GitHub 계정이나 로그인 없이 설치할 수 있습니다.
 도구를 깔면 Herdr 앱의 비공식 빌드 **herdr-plus** 가 기본으로 같이 깔립니다(이유는 아래 "herdr-plus 와 플러그인").
 
+**소개 페이지: <https://wisgraph.github.io/herdr-tools/>** (움직이는 그림과 30초 영상이 있는 설명서)
+
 ![30초로 보는 herdr-tools: 채팅만 쓸 때 머릿속에 쌓이는 위치, 같은 화면에서 고르고 짚는 모습, 가장자리 화살표](images/herdr-tools-30s.gif)
 *30초로 보기. 더 선명한 영상은 [MP4](images/herdr-tools-30s.mp4)에 있습니다.*
 
