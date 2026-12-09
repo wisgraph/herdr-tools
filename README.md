@@ -50,7 +50,9 @@ bash ~/.local/share/herdr-tools/herdr-setup/bootstrap.sh
 ```
 
 처음에 고른 도구만 새 판으로 받습니다. 고른 것을 바꾸려면 `--tools` 를 붙입니다(예: `--tools all`).
-이미 깔린 도구를 빼도 지우지는 않습니다. 지우려면 `~/.local/share/herdr-tools/<도구>/install.sh --uninstall`.
+이미 깔린 도구를 빼도 지우지는 않습니다. 지우려면:
+- 허더 브라우저·Herdr Office·허더 엑스칼리드로: `bash ~/.local/share/herdr-tools/<도구>/install.sh --uninstall`
+- herdr-plus: `herdr-plus official` 로 공식 앱으로 돌아간 뒤 `~/Applications/herdr-plus.app` 을 휴지통에
 
 ## 설치되는 것
 
