@@ -2,6 +2,7 @@
 
 [Herdr](https://herdr.dev) 위에서 Claude Code 와 함께 쓰는 도구 묶음의 **설치 파일**을 두는 곳입니다.
 여기에는 완성본(릴리스 파일)만 있고, 소스 코드는 없습니다. GitHub 계정이나 로그인 없이 설치할 수 있습니다.
+도구를 깔면 Herdr 앱의 비공식 빌드 **herdr-plus** 가 기본으로 같이 깔립니다(이유는 아래 "herdr-plus 와 플러그인").
 
 ## 무엇이 좋아지나
 
@@ -60,6 +61,10 @@ curl -fsSLO https://github.com/wisgraph/herdr-tools/releases/download/current/bo
    어느 것을 골라도 herdr-plus(이 도구들의 화면을 Herdr 안에 띄우는 Herdr 앱 빌드)가 같이 깔립니다.
    번호: 2 3
 ```
+
+> **herdr-plus 는 기본으로 깔립니다.** 어느 도구를 골라도 같이 깔리고, 설치가 끝나면 공식 Herdr 창 대신 herdr-plus 창이 열립니다.
+> herdr-plus 는 공식 Herdr 에 플러그인 자리만 더해 다시 빌드한 비공식 앱입니다(아래 "herdr-plus 와 플러그인").
+> 터미널과 설정은 공식 앱과 같이 쓰고, 공식 앱으로 돌아가려면 `herdr-plus official` 을 실행합니다.
 
 **4. 중간에 두 번 손이 갑니다.** 이미 있는 것은 건너뛰므로 둘 다 안 나올 수도 있습니다.
 - Command Line Tools 설치 창이 뜨면 '설치'를 누릅니다(몇 분 걸립니다).
